@@ -1,20 +1,16 @@
-/*
-@author denocan
-*/
+/* @author denocan */
 
 const { exec } = require('child_process');
 
 class LftpWrapper {
 
-    
-    constructor(domain, user, password, lftp_path , sslverifycertificate, port ) {
-        
-        this.base_cmd = lftp_path + ' -e "set ssl:verify-certificate ' + sslverifycertificate + '; open ftps://' + user + ':' + password + '@' + domain + ':' + port +' ;';
+    constructor(domain, user, password, lftp_path, sslverifycertificate, port) {
+        this.base_cmd = lftp_path + ' -e "set ssl:verify-certificate ' + sslverifycertificate + '; open ftps://' + user + ':' + password + '@' + domain + ':' + port + ' ;';
         console.log("base cmd is : " + this.base_cmd);
         this.consoleOutPut = '';
     }
 
-    
+
     //executes lftp commands.
     async connectExec(param_cmd) {
         return new Promise((resolve, reject) => {
@@ -67,21 +63,19 @@ class LftpWrapper {
     }
 
     //path must include file name. 
-    async downloadFile(local_path , remote_path) {         //if local target path is not given it will download it directory of nodejs file.
-  
-    var cmd = this.base_cmd + ' get ' + remote_path + ' -o ' + local_path + '; bye"';
-    console.log(cmd);
-    await this.connectExec(cmd);
-    return this.a;
-  }
-  
+    async downloadFile(local_path, remote_path) {         //if local target path is not given it will download it directory of nodejs file.
+        var cmd = this.base_cmd + ' get ' + remote_path + ' -o ' + local_path + '; bye"';
+        console.log(cmd);
+        await this.connectExec(cmd);
+        return this.a;
+    }
+
     async uploadFile(local_path, remote_path) {
-      
-    var cmd = this.base_cmd + ' put ' + local_path + ' -o ' + remote_path + '; bye"';
-    console.log(cmd);
-    await this.connectExec(cmd);
-    return this.a;
-  }
+        var cmd = this.base_cmd + ' put ' + local_path + ' -o ' + remote_path + '; bye"';
+        console.log(cmd);
+        await this.connectExec(cmd);
+        return this.a;
+    }
 
 
 }

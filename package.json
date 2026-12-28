@@ -1,0 +1,32 @@
+{
+  "name": "lftp-node",
+  "version": "1.0.4",
+  "description": "lftp wrapper for nodejs",
+  "main": "src/LftpWrapper.js",
+  "exports": {
+    ".": "./src/LftpWrapper.js",
+    "./LftpWrapper": "./src/LftpWrapper.js",
+    "./LftpWrapper.js": "./src/LftpWrapper.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/LftpWrapper.js",
+    "src/index.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/denizyts/lftp-node.git"
+  },
+  "keywords": [
+    "ftp",
+    "lftp",
+    "sftp",
+    "ftps"
+  ],
+  "author": "denizyts",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/denizyts/lftp-node/issues"
+  },
+  "homepage": "https://github.com/denizyts/lftp-node#readme"
+}
