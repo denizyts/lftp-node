@@ -5,9 +5,9 @@
 
 [![NPM](https://nodei.co/npm/lftp-node.png)](https://www.npmjs.com/package/lftp-node)
 
-lftp-node is a small FTPS client for Node.js that wraps the [`lftp`](https://lftp.yar.ru/) command line tool. It was written to get around issues and restrictions in existing FTP/FTPS modules.
+lftp-node is a small FTP, FTPS and SFTP client for Node.js that wraps the [`lftp`](https://lftp.yar.ru/) command line tool. It was written to get around issues and restrictions in existing FTP/FTPS modules.
 
-- List, download and upload files over FTPS
+- List, download and upload files over FTP, FTPS and SFTP
 - Directory listings returned as JSON
 - Promise based
 - No npm dependencies
@@ -28,7 +28,7 @@ The `lftp` binary must be installed on the machine.
 | Red Hat / CentOS / Fedora | `sudo yum install lftp` |
 | macOS | `brew install lftp` |
 
-Run `which lftp` to find its path. You need it for the constructor.
+`lftp` must be in your `PATH`. It is located automatically with `which` (or `where` on Windows), and the constructor throws an error if it is not found.
 
 ## Quick start
 
@@ -39,7 +39,6 @@ const client = new LftpWrapper(
   'test.rebex.net',         // domain
   'demo',                   // user
   'password',               // password
-  '/opt/homebrew/bin/lftp', // path of the lftp binary
   'false',                  // verify the SSL certificate: 'true' or 'false'
   990                       // port
 );
@@ -51,16 +50,16 @@ client.ls('pub/example')
 
 ## API
 
-### `new LftpWrapper(domain, user, password, lftp_path, sslverifycertificate, port)`
+### `new LftpWrapper(domain, user, password, sslverifycertificate, port, protocol)`
 
 | Parameter | Description |
 | --- | --- |
 | `domain` | Server host name |
 | `user` | User name |
 | `password` | Password |
-| `lftp_path` | Full path of the `lftp` binary |
 | `sslverifycertificate` | `'true'` or `'false'`. Use `'false'` only for servers you trust, such as one with a self-signed certificate |
-| `port` | Usually `990` for implicit and `21` for explicit connections |
+| `port` | Usually `990` for FTPS, `21` for FTP and `22` for SFTP |
+| `protocol` | Optional: `ftps` (default), `ftp` or `sftp`. For `sftp`, the server's host key must already be in `known_hosts` |
 
 ### `ls(path)`
 
@@ -107,10 +106,12 @@ All methods return a promise that rejects with an error message if `lftp` fails.
 
 ## Notes
 
-- The `lftp` command, **including the password**, is printed to the console. Keep this in mind if your logs are stored or shared.
+- The password is passed on the `lftp` command line, so other users on the same machine may see it in the process list.
 - Arguments are passed to a shell command without escaping. Do not pass untrusted input, and avoid paths with spaces.
 
 ## Testing
+
+Run `node src/example.js` in the repository to try all three protocols, or pass `ftp`, `ftps` or `sftp` to try one.
 
 You can use one of these [public FTP test servers](https://www.smartftp.com/en-us/support/kb/2779), or run your own with [FileZilla Server](https://filezilla-project.org/download.php?type=server).
 

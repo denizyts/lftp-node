@@ -1,12 +1,27 @@
 /* @author denocan */
 
-const { exec } = require('child_process');
+const { exec, execFileSync } = require('child_process');
+
+function findLftp() {
+    // $PATH: keeps Windows "where" from also searching the current directory.
+    const [command, target] = process.platform === 'win32' ? ['where', '$PATH:lftp'] : ['which', 'lftp'];
+    try {
+        const output = execFileSync(command, [target], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        return output.split(/\r?\n/)[0].trim();
+    } catch {
+        throw new Error('lftp was not found. Install it and make sure it is in your PATH.');
+    }
+}
 
 class LftpWrapper {
 
-    constructor(domain, user, password, lftp_path, sslverifycertificate, port) {
-        this.base_cmd = lftp_path + ' -e "set ssl:verify-certificate ' + sslverifycertificate + '; open ftps://' + user + ':' + password + '@' + domain + ':' + port + ' ;';
-        console.log("base cmd is : " + this.base_cmd);
+    constructor(domain, user, password, sslverifycertificate, port, protocol = 'ftps') {
+        const lftpPath = findLftp();
+        // lftp reports "Login incorrect" when a server refuses keyboard-interactive before trying password.
+        const sftpSettings = protocol === 'sftp'
+            ? "set sftp:connect-program 'ssh -a -x -o PreferredAuthentications=publickey,password'; "
+            : '';
+        this.base_cmd = '"' + lftpPath + '" -e "' + sftpSettings + 'set ssl:verify-certificate ' + sslverifycertificate + '; open ' + protocol + '://' + user + ':' + password + '@' + domain + ':' + port + ' ;';
         this.consoleOutPut = '';
     }
 
@@ -16,7 +31,8 @@ class LftpWrapper {
         return new Promise((resolve, reject) => {
             exec(param_cmd, (error, stdout, stderr) => {
                 if (error) {
-                    reject(`Error executing command: ${error.message}`);
+                    // error.message contains the full command, including the password.
+                    reject(`Error executing command: ${stderr || `exit code ${error.code}`}`);
                     return;
                 }
                 if (stderr) {
@@ -32,7 +48,6 @@ class LftpWrapper {
 
     async ls(path) {
         var cmd = this.base_cmd + ' cd ' + path + '; ls ; bye"';
-        console.log(cmd);
         var jsonArray = [];
         var totalArray = [];
         await this.connectExec(cmd);
@@ -65,14 +80,12 @@ class LftpWrapper {
     //path must include file name. 
     async downloadFile(local_path, remote_path) {         //if local target path is not given it will download it directory of nodejs file.
         var cmd = this.base_cmd + ' get ' + remote_path + ' -o ' + local_path + '; bye"';
-        console.log(cmd);
         await this.connectExec(cmd);
         return this.a;
     }
 
     async uploadFile(local_path, remote_path) {
         var cmd = this.base_cmd + ' put ' + local_path + ' -o ' + remote_path + '; bye"';
-        console.log(cmd);
         await this.connectExec(cmd);
         return this.a;
     }

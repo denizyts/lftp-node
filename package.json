@@ -2,9 +2,9 @@
   "name": "lftp-node",
   "version": "1.0.5",
   "description": "lftp wrapper for nodejs",
-  "main": "src/LftpWrapper.js",
+  "main": "src/index.js",
   "exports": {
-    ".": "./src/LftpWrapper.js",
+    ".": "./src/index.js",
     "./LftpWrapper": "./src/LftpWrapper.js",
     "./LftpWrapper.js": "./src/LftpWrapper.js",
     "./package.json": "./package.json"
