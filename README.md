@@ -1,189 +1,77 @@
+# lftp-node
 
-  # FTP Module for Node.js
-  
-  **Motivation:**
-  Because of some issues, restrictions of existing modules related with 
-  ftp, ftps connections this lftp wrapper node module implemented.
+[![npm version](https://img.shields.io/npm/v/lftp-node.svg)](https://www.npmjs.com/package/lftp-node)
+[![npm downloads](https://img.shields.io/npm/dm/lftp-node.svg)](https://www.npmjs.com/package/lftp-node)
 
-  
+[![NPM](https://nodei.co/npm/lftp-node.png)](https://www.npmjs.com/package/lftp-node)
+
+lftp-node is a small FTPS client for Node.js that wraps the [`lftp`](https://lftp.yar.ru/) command line tool. It was written to get around issues and restrictions in existing FTP/FTPS modules.
+
+- List, download and upload files over FTPS
+- Directory listings returned as JSON
+- Promise based
+- No npm dependencies
+
 ## Installation
 
-You can install with 
-~~~javascript  
-  npm i lftp-node
-~~~  
-  
-## lftp installation
+```
+$ npm install lftp-node
+```
 
-For Ubuntu/Debian
-~~~javascript  
-  sudo apt install lftp
-~~~  
-For Red Hat/CentOS/Fedora-based
-~~~javascript  
-  sudo yum install lftp
-~~~ 
-For Macos
-~~~javascript  
-  brew install lftp
-~~~ 
+### Install lftp
 
+The `lftp` binary must be installed on the machine.
 
-## How to test
- Ofcourse you can use any server you wish Also 
- You can connect a FTP server for experimental testing FileZilla Server is a good choice 
+| Platform | Command |
+| --- | --- |
+| Ubuntu / Debian | `sudo apt install lftp` |
+| Red Hat / CentOS / Fedora | `sudo yum install lftp` |
+| macOS | `brew install lftp` |
 
-  https://filezilla-project.org/download.php?platform=win64&type=server
+Run `which lftp` to find its path. You need it for the constructor.
 
- Also there are some test servers, You can choose one which fits with your needs.
+## Quick start
 
-  https://www.smartftp.com/en-us/support/kb/2779
+```javascript
+const LftpWrapper = require('lftp-node');
 
+const client = new LftpWrapper(
+  'test.rebex.net',         // domain
+  'demo',                   // user
+  'password',               // password
+  '/opt/homebrew/bin/lftp', // path of the lftp binary
+  'false',                  // verify the SSL certificate: 'true' or 'false'
+  990                       // port
+);
 
- 
+client.ls('pub/example')
+  .then((files) => console.log(files))
+  .catch((error) => console.error(error));
+```
 
-## Usage and Features
+## API
 
-The LftpWrapper class sends exec commands. You can create an instance,
-index.js shows how to use the LftpWrapper. 
+### `new LftpWrapper(domain, user, password, lftp_path, sslverifycertificate, port)`
 
+| Parameter | Description |
+| --- | --- |
+| `domain` | Server host name |
+| `user` | User name |
+| `password` | Password |
+| `lftp_path` | Full path of the `lftp` binary |
+| `sslverifycertificate` | `'true'` or `'false'`. Use `'false'` only for servers you trust, such as one with a self-signed certificate |
+| `port` | Usually `990` for implicit and `21` for explicit connections |
 
-This line parameters are domain, user, password, local path of lftp, ssl verify certificate, port number
-~~~javascript  
-  myWrapper = new LftpWrapper('test.rebex.net', 'demo', 'password', '/opt/homebrew/bin/lftp', 'false' , 990);
-~~~  
+### `ls(path)`
 
-For implicit connection general port is 990
+Resolves to an array with one object per entry in the remote directory.
 
-For explicit connection general port is 21
+```javascript
+const files = await client.ls('pub/example');
+```
 
-If the server is self certificate there are lftp commands which you indicate certificate and private key path.
-
-For more information: https://lftp.yar.ru/lftp-man.html
-
-**ls function** by giving the path which you want to see the files in it you can get all files list in a json format. At the test server there is a path contains many files.
-
-~~~javascript  
-  myWrapper.ls('pub/example').then((result) => {
-    console.log(result);
-})
-~~~  
-
-**Here is the json values**:
-
-~~~javascript  
-
+```javascript
 [
-  {
-    permissions: '-r--------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '19156',
-    month: 'Feb',
-    day: '16',
-    timeOrYear: '2007',
-    name: 'imap-console-client.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '36672',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'KeyGenerator.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '24029',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'KeyGeneratorSmall.png'
-  },
-  {
-    permissions: '-r--------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '16471',
-    month: 'Feb',
-    day: '16',
-    timeOrYear: '2007',
-    name: 'mail-editor.png'
-  },
-  {
-    permissions: '-r--------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '35414',
-    month: 'Feb',
-    day: '16',
-    timeOrYear: '2007',
-    name: 'mail-send-winforms.png'
-  },
-  {
-    permissions: '-r--------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '49011',
-    month: 'Feb',
-    day: '16',
-    timeOrYear: '2007',
-    name: 'mime-explorer.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '58024',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'pocketftp.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '20197',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'pocketftpSmall.png'
-  },
-  {
-    permissions: '-r--------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '20472',
-    month: 'Feb',
-    day: '16',
-    timeOrYear: '2007',
-    name: 'pop3-browser.png'
-  },
-  {
-    permissions: '-r--------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '11205',
-    month: 'Feb',
-    day: '16',
-    timeOrYear: '2007',
-    name: 'pop3-console-client.png'
-  },
   {
     permissions: '-rw-------',
     number: '1',
@@ -194,76 +82,40 @@ For more information: https://lftp.yar.ru/lftp-man.html
     day: '19',
     timeOrYear: '2023',
     name: 'readme.txt'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '11546',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'ResumableTransfer.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '2635',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'winceclient.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '6146',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'winceclientSmall.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '80000',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'WinFormClient.png'
-  },
-  {
-    permissions: '-rw-------',
-    number: '1',
-    owner: 'demo',
-    group: 'users',
-    size: '17911',
-    month: 'Mar',
-    day: '19',
-    timeOrYear: '2007',
-    name: 'WinFormClientSmall.png'
   }
+  // ...
 ]
+```
 
-~~~  
+### `downloadFile(local_path, remote_path)`
 
-**download function** by giving local and remote path as parameters you can download file you wish for. The downloaded png file is visible at repository.
+Downloads a remote file. Include the file name in both paths.
 
-~~~javascript  
- myWrapper.downloadFile('/Downloads' , 'pub/example/WinFormClient.png');
-~~~  
+```javascript
+await client.downloadFile('/tmp/WinFormClient.png', 'pub/example/WinFormClient.png');
+```
 
-**upload function** by giving local and remote path as parameters you can upload file you wish for.
+### `uploadFile(local_path, remote_path)`
 
-~~~javascript  
- myWrapper.uploadFile('/Downloads/WinFormClient.png' , 'pub/example/');
-~~~  
-## License  
-[MIT](https://choosealicense.com/licenses/mit/)  
+Uploads a local file. Include the file name in both paths.
+
+```javascript
+await client.uploadFile('/tmp/report.txt', 'uploads/report.txt');
+```
+
+All methods return a promise that rejects with an error message if `lftp` fails.
+
+## Notes
+
+- The `lftp` command, **including the password**, is printed to the console. Keep this in mind if your logs are stored or shared.
+- Arguments are passed to a shell command without escaping. Do not pass untrusted input, and avoid paths with spaces.
+
+## Testing
+
+You can use one of these [public FTP test servers](https://www.smartftp.com/en-us/support/kb/2779), or run your own with [FileZilla Server](https://filezilla-project.org/download.php?type=server).
+
+For more about lftp, see the [lftp manual](https://lftp.yar.ru/lftp-man.html).
+
+## License
+
+[MIT](https://choosealicense.com/licenses/mit/)
